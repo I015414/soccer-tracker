@@ -35,6 +35,8 @@ function computeRentPeriods(rentConfigs: RentConfig[], year: number) {
   return periods
 }
 
+const RENT_COLORS = ['#EF4444', '#8B5CF6', '#F59E0B', '#10B981']
+
 export default function AccumulatedChart({ data, rentConfigs, year }: { data: AccumulatedData[]; rentConfigs: RentConfig[]; year: number }) {
   const rentPeriods = computeRentPeriods(rentConfigs, year)
   return (
@@ -51,7 +53,7 @@ export default function AccumulatedChart({ data, rentConfigs, year }: { data: Ac
             <ReferenceLine
               key={idx}
               segment={[{ x: p.startLabel, y: p.amount }, { x: p.endLabel, y: p.amount }]}
-              stroke="#EF4444"
+              stroke={RENT_COLORS[idx % RENT_COLORS.length]}
               strokeDasharray="6 3"
               strokeWidth={2}
             />
@@ -65,14 +67,17 @@ export default function AccumulatedChart({ data, rentConfigs, year }: { data: Ac
       </ResponsiveContainer>
       {rentPeriods.length > 0 && (
         <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2 justify-end">
-          {rentPeriods.map((p, idx) => (
-            <div key={idx} className="flex items-center gap-1.5 text-xs text-red-500">
-              <svg width="24" height="4" className="flex-shrink-0">
-                <line x1="0" y1="2" x2="24" y2="2" stroke="#EF4444" strokeWidth="2" strokeDasharray="5 2" />
-              </svg>
-              <span>Court Rent {p.rangeLabel}: ${p.amount.toLocaleString()}</span>
-            </div>
-          ))}
+          {rentPeriods.map((p, idx) => {
+            const color = RENT_COLORS[idx % RENT_COLORS.length]
+            return (
+              <div key={idx} className="flex items-center gap-1.5 text-xs" style={{ color }}>
+                <svg width="24" height="4" className="flex-shrink-0">
+                  <line x1="0" y1="2" x2="24" y2="2" stroke={color} strokeWidth="2" strokeDasharray="5 2" />
+                </svg>
+                <span>Court Rent {p.rangeLabel}: ${p.amount.toLocaleString()}</span>
+              </div>
+            )
+          })}
         </div>
       )}
     </div>
