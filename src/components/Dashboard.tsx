@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { Payment, RentConfig, InitialBalance } from '../lib/types'
 import {
-  getMonthlyBreakdown, getAccumulatedBalance, getPlayerCountsByMonth, getSummary, getRentForMonth,
+  getMonthlyBreakdown, getAccumulatedBalance, getPlayerCountsByMonth, getSummary,
 } from '../lib/calculations'
 import CashFlowChart from './charts/CashFlowChart'
 import AccumulatedChart from './charts/AccumulatedChart'
@@ -143,7 +143,6 @@ export default function Dashboard() {
   const accumulated = getAccumulatedBalance(payments, rentConfigs, initialBalances, year)
   const playerCounts = getPlayerCountsByMonth(payments, year)
   const { totalCollected, totalRent, monthlyPlayerCount, onDemandPlayerCount } = getSummary(payments, rentConfigs, year)
-  const rentAmount = getRentForMonth(rentConfigs, year, 1)
 
   const currentMonthAccum = accumulated[new Date().getMonth()]?.accumulated ?? 0
 
@@ -185,12 +184,13 @@ export default function Dashboard() {
 
       <CashFlowChart
         data={breakdown}
-        rentAmount={rentAmount}
+        rentConfigs={rentConfigs}
+        year={year}
         onBarClick={(month, type) => setDrill({ month, type })}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AccumulatedChart data={accumulated} rentAmount={rentAmount} />
+        <AccumulatedChart data={accumulated} rentConfigs={rentConfigs} year={year} />
         <PlayersChart
           data={playerCounts}
           onBarClick={(month, type) => setDrill({ month, type })}

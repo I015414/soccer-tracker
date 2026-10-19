@@ -2,16 +2,43 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine,
 } from 'recharts'
 import type { MonthData } from '../../lib/calculations'
+import { getRentForMonth } from '../../lib/calculations'
+import type { RentConfig } from '../../lib/types'
 
 const fmt = (v: number) => `$${v.toFixed(0)}`
 
+const MONTH_LABELS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+
+function computeRentPeriods(rentConfigs: RentConfig[], year: number) {
+  const byMonth = MONTH_LABELS.map((label, i) => ({
+    label,
+    rent: getRentForMonth(rentConfigs, year, i + 1),
+  }))
+  const periods: { amount: number; rangeLabel: string }[] = []
+  let i = 0
+  while (i < 12) {
+    const rent = byMonth[i].rent
+    let j = i
+    while (j < 12 && byMonth[j].rent === rent) j++
+    if (rent > 0) {
+      const from = byMonth[i].label
+      const to = byMonth[j - 1].label
+      periods.push({ amount: rent, rangeLabel: from === to ? from : `${from}–${to}` })
+    }
+    i = j
+  }
+  return periods
+}
+
 interface Props {
   data: MonthData[]
-  rentAmount?: number
+  rentConfigs: RentConfig[]
+  year: number
   onBarClick?: (month: number, type: 'monthly' | 'on_demand') => void
 }
 
-export default function CashFlowChart({ data, rentAmount, onBarClick }: Props) {
+export default function CashFlowChart({ data, rentConfigs, year, onBarClick }: Props) {
+  const rentPeriods = computeRentPeriods(rentConfigs, year)
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
       <h2 className="text-sm font-semibold text-gray-700 mb-4">Soccer Practice at Ellis — Cash Flow</h2>
@@ -33,15 +60,16 @@ export default function CashFlowChart({ data, rentAmount, onBarClick }: Props) {
             onClick={(d) => d.onDemandTotal > 0 && onBarClick?.(d.month, 'on_demand')}
           />
           <Bar dataKey="adminContribution" name="Admin Contribution" stackId="a" fill="#70AD47" radius={[3, 3, 0, 0]} />
-          {rentAmount != null && rentAmount > 0 && (
+          {rentPeriods.map((p, idx) => (
             <ReferenceLine
-              y={rentAmount}
+              key={idx}
+              y={p.amount}
               stroke="#EF4444"
               strokeDasharray="6 3"
               strokeWidth={2}
-              label={{ value: `Rent $${rentAmount.toFixed(0)}`, fill: '#EF4444', fontSize: 11, position: 'insideTopRight' }}
+              label={{ value: `Rent ${p.rangeLabel} $${p.amount}`, fill: '#EF4444', fontSize: 11, position: 'insideTopRight' }}
             />
-          )}
+          ))}
         </BarChart>
       </ResponsiveContainer>
     </div>
