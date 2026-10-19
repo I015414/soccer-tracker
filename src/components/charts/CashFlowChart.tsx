@@ -14,16 +14,21 @@ function computeRentPeriods(rentConfigs: RentConfig[], year: number) {
     label,
     rent: getRentForMonth(rentConfigs, year, i + 1),
   }))
-  const periods: { amount: number; rangeLabel: string }[] = []
+  const periods: { amount: number; startLabel: string; endLabel: string; rangeLabel: string }[] = []
   let i = 0
   while (i < 12) {
     const rent = byMonth[i].rent
     let j = i
     while (j < 12 && byMonth[j].rent === rent) j++
     if (rent > 0) {
-      const from = byMonth[i].label
-      const to = byMonth[j - 1].label
-      periods.push({ amount: rent, rangeLabel: from === to ? from : `${from}–${to}` })
+      const startLabel = byMonth[i].label
+      const endLabel = byMonth[j - 1].label
+      periods.push({
+        amount: rent,
+        startLabel,
+        endLabel,
+        rangeLabel: startLabel === endLabel ? startLabel : `${startLabel}–${endLabel}`,
+      })
     }
     i = j
   }
@@ -63,15 +68,26 @@ export default function CashFlowChart({ data, rentConfigs, year, onBarClick }: P
           {rentPeriods.map((p, idx) => (
             <ReferenceLine
               key={idx}
-              y={p.amount}
+              segment={[{ x: p.startLabel, y: p.amount }, { x: p.endLabel, y: p.amount }]}
               stroke="#EF4444"
               strokeDasharray="6 3"
               strokeWidth={2}
-              label={{ value: `Rent ${p.rangeLabel} $${p.amount}`, fill: '#EF4444', fontSize: 11, position: 'insideTopRight' }}
             />
           ))}
         </BarChart>
       </ResponsiveContainer>
+      {rentPeriods.length > 0 && (
+        <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2 justify-end">
+          {rentPeriods.map((p, idx) => (
+            <div key={idx} className="flex items-center gap-1.5 text-xs text-red-500">
+              <svg width="24" height="4" className="flex-shrink-0">
+                <line x1="0" y1="2" x2="24" y2="2" stroke="#EF4444" strokeWidth="2" strokeDasharray="5 2" />
+              </svg>
+              <span>Court Rent {p.rangeLabel}: ${p.amount.toLocaleString()}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
