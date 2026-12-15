@@ -211,6 +211,15 @@ export default function AdminDashboard() {
   const [error, setError] = useState('')
   const [selectedYear, setSelectedYear] = useState<number | 'all'>(new Date().getFullYear())
   const [selection, setSelection] = useState<Selection | null>(null)
+  const [exporting, setExporting] = useState(false)
+
+  async function handleExport() {
+    setExporting(true)
+    const { exportToExcel } = await import('../../lib/excel')
+    const exportYear = selectedYear === 'all' ? new Date().getFullYear() : selectedYear
+    await exportToExcel(payments, rentConfigs, initialBalances, exportYear)
+    setExporting(false)
+  }
 
   useEffect(() => {
     async function fetchAll() {
@@ -291,7 +300,7 @@ export default function AdminDashboard() {
       )}
 
       {/* Year selector */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-wrap">
         <span className="text-xs font-medium text-gray-500">Year:</span>
         <button onClick={() => setSelectedYear('all')}
           className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${selectedYear === 'all' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
@@ -303,6 +312,15 @@ export default function AdminDashboard() {
             {y}
           </button>
         ))}
+        <div className="ml-auto">
+          <button
+            onClick={handleExport}
+            disabled={exporting || loading}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-green-50 hover:border-green-300 disabled:opacity-50 text-xs font-medium text-gray-700 transition-colors"
+          >
+            {exporting ? 'Exporting…' : '↓ Export to Excel'}
+          </button>
+        </div>
       </div>
 
       {/* Legend */}

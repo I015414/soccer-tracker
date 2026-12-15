@@ -7,10 +7,11 @@ import RentConfigPanel from './RentConfig'
 import InitialBalancePanel from './InitialBalance'
 import ResetData from './ResetData'
 import AdminDashboard from './AdminDashboard'
+import BackupRestore from './BackupRestore'
 
-type ImportTab = 'signupgenius' | 'venmo' | 'zelle' | 'cash'
-type SettingsTab = 'rent' | 'balance' | 'reset'
-type MainTab = 'dashboard' | 'import' | 'settings'
+type ImportTab   = 'signupgenius' | 'venmo' | 'zelle' | 'cash'
+type SettingsTab = 'rent' | 'balance' | 'backup' | 'reset'
+type MainTab     = 'dashboard' | 'import' | 'settings'
 
 function TabBar<T extends string>({
   tabs, active, onChange,
@@ -82,16 +83,18 @@ export default function AdminPanel() {
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
           <TabBar
             tabs={[
-              { id: 'rent' as SettingsTab, label: 'Court Rent' },
+              { id: 'rent'    as SettingsTab, label: 'Court Rent' },
               { id: 'balance' as SettingsTab, label: 'Initial Balance' },
-              { id: 'reset' as SettingsTab, label: 'Reset Data' },
+              { id: 'backup'  as SettingsTab, label: 'Backup / Restore' },
+              { id: 'reset'   as SettingsTab, label: 'Reset Data' },
             ]}
             active={settingsTab}
             onChange={setSettingsTab}
           />
-          {settingsTab === 'rent' && <RentConfigPanel />}
+          {settingsTab === 'rent'    && <RentConfigPanel />}
           {settingsTab === 'balance' && <InitialBalancePanel />}
-          {settingsTab === 'reset' && <ResetData />}
+          {settingsTab === 'backup'  && <BackupRestore />}
+          {settingsTab === 'reset'   && <ResetData />}
         </div>
       )}
     </div>
