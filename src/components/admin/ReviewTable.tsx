@@ -72,7 +72,7 @@ export default function ReviewTable({ rows, onChange, onConfirm, loading }: Prop
     return rows.filter(r => r.split_group_id === groupId).reduce((s, r) => s + r.raw_amount, 0)
   }
 
-  const hasUnknown = rows.some(r => r.included && r.type === 'unknown')
+  const hasUnknown = rows.some(r => r.included && !r.is_duplicate && r.type === 'unknown')
   const hasSplitImbalance = rows.some(r => {
     if (!r.split_group_id || !r.split_original_amount) return false
     const diff = Math.abs(groupAllocated(r.split_group_id) - r.split_original_amount)
