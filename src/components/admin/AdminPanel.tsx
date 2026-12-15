@@ -8,9 +8,10 @@ import InitialBalancePanel from './InitialBalance'
 import ResetData from './ResetData'
 import AdminDashboard from './AdminDashboard'
 import BackupRestore from './BackupRestore'
+import PaymentConfigPanel from './PaymentConfig'
 
 type ImportTab   = 'signupgenius' | 'venmo' | 'zelle' | 'cash'
-type SettingsTab = 'rent' | 'balance' | 'backup' | 'reset'
+type SettingsTab = 'rent' | 'balance' | 'rates' | 'backup' | 'reset'
 type MainTab     = 'dashboard' | 'import' | 'settings'
 
 function TabBar<T extends string>({
@@ -85,6 +86,7 @@ export default function AdminPanel() {
             tabs={[
               { id: 'rent'    as SettingsTab, label: 'Court Rent' },
               { id: 'balance' as SettingsTab, label: 'Initial Balance' },
+              { id: 'rates'   as SettingsTab, label: 'Payment Rates' },
               { id: 'backup'  as SettingsTab, label: 'Backup / Restore' },
               { id: 'reset'   as SettingsTab, label: 'Reset Data' },
             ]}
@@ -93,6 +95,7 @@ export default function AdminPanel() {
           />
           {settingsTab === 'rent'    && <RentConfigPanel />}
           {settingsTab === 'balance' && <InitialBalancePanel />}
+          {settingsTab === 'rates'   && <PaymentConfigPanel />}
           {settingsTab === 'backup'  && <BackupRestore />}
           {settingsTab === 'reset'   && <ResetData />}
         </div>

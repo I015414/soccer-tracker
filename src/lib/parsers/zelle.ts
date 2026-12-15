@@ -32,7 +32,7 @@ function parseCredits(val: string): number {
   return parseFloat((val || '0').replace(/[$,]/g, '').trim()) || 0
 }
 
-export function parseBankCSV(csvText: string): StagingRow[] {
+export function parseBankCSV(csvText: string, monthlyFee = 53, onDemandFee = 20): StagingRow[] {
   const result = Papa.parse<BankRow>(csvText, { header: true, skipEmptyLines: true })
 
   return result.data
@@ -45,7 +45,7 @@ export function parseBankCSV(csvText: string): StagingRow[] {
       const desc = row['Description'].trim()
       const rawAmount = parseCredits(row['Credits'])
       const playerName = extractZelleName(desc)
-      const { type, count, unit_amount } = classifyAmount(rawAmount)
+      const { type, count, unit_amount } = classifyAmount(rawAmount, monthlyFee, onDemandFee)
       const paymentDate = parseBankDate(row['Date']).toISOString()
 
       const dateCompact = paymentDate.slice(0, 10).replace(/-/g, '')

@@ -22,6 +22,14 @@ export interface RentConfig {
   created_at: string
 }
 
+export interface PaymentConfig {
+  id: string
+  effective_from: string
+  monthly_fee: number
+  on_demand_fee: number
+  created_at: string
+}
+
 export interface InitialBalance {
   id: string
   year: number

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { parseVenmoCSV } from '../../lib/parsers/venmo'
 import type { StagingRow } from '../../lib/parsers/shared'
-import type { PaymentInsert } from '../../lib/types'
+import type { PaymentInsert, PaymentConfig } from '../../lib/types'
 import ReviewTable from './ReviewTable'
 
 function expandRows(rows: StagingRow[]): PaymentInsert[] {
@@ -46,6 +46,8 @@ export default function VenmoImport() {
   const [stats, setStats] = useState<{ imported: number; skipped: number } | null>(null)
   const [errorMsg, setErrorMsg] = useState('')
   const [lastImported, setLastImported] = useState<Date | null>(null)
+  const [monthlyFee, setMonthlyFee] = useState(53)
+  const [onDemandFee, setOnDemandFee] = useState(20)
 
   useEffect(() => {
     supabase
@@ -57,13 +59,26 @@ export default function VenmoImport() {
       .then(({ data }) => {
         if (data?.[0]) setLastImported(new Date(data[0].created_at))
       })
+    supabase
+      .from('payment_config')
+      .select('*')
+      .lte('effective_from', new Date().toISOString().slice(0, 10))
+      .order('effective_from', { ascending: false })
+      .limit(1)
+      .then(({ data }) => {
+        if (data?.[0]) {
+          const cfg = data[0] as PaymentConfig
+          setMonthlyFee(Number(cfg.monthly_fee))
+          setOnDemandFee(Number(cfg.on_demand_fee))
+        }
+      })
   }, [])
 
   async function handleFiles(files: FileList) {
     const allRows: StagingRow[] = []
     for (const file of Array.from(files)) {
       const text = await file.text()
-      allRows.push(...parseVenmoCSV(text))
+      allRows.push(...parseVenmoCSV(text, monthlyFee, onDemandFee))
     }
     // Deduplicate within the uploaded files
     const seen = new Set<string>()

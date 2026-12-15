@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import type { Payment, RentConfig, InitialBalance } from '../../lib/types'
+import type { Payment, RentConfig, InitialBalance, PaymentConfig } from '../../lib/types'
 
 interface BackupFile {
   schema_version: number
@@ -10,6 +10,7 @@ interface BackupFile {
     payments: Payment[]
     rent_config: RentConfig[]
     initial_balance: InitialBalance[]
+    payment_config: PaymentConfig[]
   }
 }
 
@@ -34,12 +35,13 @@ export default function BackupRestore() {
   async function handleBackup() {
     setBackupLoading(true)
     setBackupMsg(null)
-    const [p, r, b] = await Promise.all([
+    const [p, r, b, pc] = await Promise.all([
       supabase.from('payments').select('*').order('payment_date', { ascending: true }),
       supabase.from('rent_config').select('*').order('effective_from', { ascending: true }),
       supabase.from('initial_balance').select('*').order('year', { ascending: true }),
+      supabase.from('payment_config').select('*').order('effective_from', { ascending: true }),
     ])
-    if (p.error || r.error || b.error) {
+    if (p.error || r.error || b.error || pc.error) {
       setBackupMsg({ ok: false, text: 'Failed to fetch data. Check your connection.' })
       setBackupLoading(false)
       return
@@ -52,6 +54,7 @@ export default function BackupRestore() {
         payments:        p.data as Payment[],
         rent_config:     r.data as RentConfig[],
         initial_balance: b.data as InitialBalance[],
+        payment_config:  pc.data as PaymentConfig[],
       },
     }
     const dateStr  = new Date().toISOString().slice(0, 10)
@@ -60,7 +63,8 @@ export default function BackupRestore() {
       ok: true,
       text: `Backup downloaded — ${(p.data as Payment[]).length} payments, ` +
             `${(r.data as RentConfig[]).length} rent configs, ` +
-            `${(b.data as InitialBalance[]).length} initial balances.`,
+            `${(b.data as InitialBalance[]).length} initial balances, ` +
+            `${(pc.data as PaymentConfig[]).length} payment configs.`,
     })
     setBackupLoading(false)
   }
@@ -73,7 +77,7 @@ export default function BackupRestore() {
     setRestoreMsg(null)
     try {
       const parsed = JSON.parse(await file.text()) as BackupFile
-      if (parsed.schema_version !== 1 || parsed.app !== 'soccer-tracker' || !parsed.data?.payments) {
+    if (parsed.schema_version !== 1 || parsed.app !== 'soccer-tracker' || !parsed.data?.payments) {
         setRestoreMsg({ ok: false, text: 'Invalid backup file. Make sure this is a soccer-tracker backup.' })
         return
       }
@@ -99,6 +103,9 @@ export default function BackupRestore() {
         : Promise.resolve({ error: null }),
       data.initial_balance.length > 0
         ? supabase.from('initial_balance').upsert(data.initial_balance, { onConflict: 'id' })
+        : Promise.resolve({ error: null }),
+      (data.payment_config ?? []).length > 0
+        ? supabase.from('payment_config').upsert(data.payment_config, { onConflict: 'id' })
         : Promise.resolve({ error: null }),
     ])
 

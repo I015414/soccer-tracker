@@ -22,17 +22,19 @@ export interface StagingRow {
   split_suffix?: string          // 'p' for parent, 'c1'/'c2'/... for children — used in dedup keys
 }
 
-export function classifyAmount(amount: number): { type: PaymentType; count: number; unit_amount: number } {
+export function classifyAmount(
+  amount: number,
+  monthlyFee = 53,
+  onDemandFee = 20,
+): { type: PaymentType; count: number; unit_amount: number } {
   if (amount <= 0) return { type: 'unknown', count: 1, unit_amount: amount }
 
-  const is53 = amount % 53 === 0
-  const is50 = amount % 50 === 0
-  const is20 = amount % 20 === 0
+  const isMonthly  = monthlyFee  > 0 && Number.isFinite(amount / monthlyFee)  && amount % monthlyFee  === 0
+  const isOnDemand = onDemandFee > 0 && Number.isFinite(amount / onDemandFee) && amount % onDemandFee === 0
 
-  if (is53 && !is20) return { type: 'monthly', count: amount / 53, unit_amount: 53 }
-  if (is50 && !is20) return { type: 'monthly', count: amount / 50, unit_amount: 50 }
-  if (is20 && !is50 && !is53) return { type: 'on_demand', count: amount / 20, unit_amount: 20 }
-  // Ambiguous (e.g. $100 = 2×$50 or 5×$20)
+  if (isMonthly  && !isOnDemand) return { type: 'monthly',   count: amount / monthlyFee,  unit_amount: monthlyFee }
+  if (isOnDemand && !isMonthly)  return { type: 'on_demand', count: amount / onDemandFee, unit_amount: onDemandFee }
+  // Ambiguous (divisible by both) or neither
   return { type: 'unknown', count: 1, unit_amount: amount }
 }
 

@@ -12,7 +12,7 @@ interface VenmoRow {
   'Amount (total)': string
 }
 
-export function parseVenmoCSV(csvText: string): StagingRow[] {
+export function parseVenmoCSV(csvText: string, monthlyFee = 53, onDemandFee = 20): StagingRow[] {
   const lines = csvText.split('\n')
   const headerIdx = lines.findIndex(l => l.includes('Datetime') && l.includes('Type') && l.includes('Status'))
   if (headerIdx === -1) return []
@@ -31,7 +31,7 @@ export function parseVenmoCSV(csvText: string): StagingRow[] {
     .map(row => {
       const amountStr = row['Amount (total)'].replace('+', '').replace(/[$,]/g, '').trim()
       const rawAmount = parseFloat(amountStr)
-      const { type, count, unit_amount } = classifyAmount(rawAmount)
+      const { type, count, unit_amount } = classifyAmount(rawAmount, monthlyFee, onDemandFee)
       const paymentDate = new Date(row['Datetime']).toISOString()
 
       return {
